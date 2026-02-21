@@ -1,0 +1,18 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: predictive-scaler
+  namespace: default
+spec:
+  scaleTargetRef:
+    name: backend-api
+  minReplicaCount: 1
+  maxReplicaCount: 10
+  pollingInterval: 15
+  triggers:
+  - type: prometheus
+    metadata:
+      serverAddress: http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+      metricName: app_predicted_load_t_plus_10
+      query: app_predicted_load_t_plus_10
+      threshold: '10'
